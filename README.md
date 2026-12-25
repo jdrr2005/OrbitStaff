@@ -335,3 +335,4 @@ en el commit.
 Proyecto académico basado en el documento del proyecto tecnológico (Reyes, 2025). Los datos de empleados,
 cursos y nómina son ficticios.
 "# OrbitStaff" 
+"# OrbitStaff" 
