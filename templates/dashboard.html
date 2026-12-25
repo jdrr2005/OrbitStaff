@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block titulo %}Dashboard{% endblock %}
+{% block contenido %}
+<h1>{{ titulo }}</h1><p class="sub">{{ sub }}</p>
+<div class="grid">{% for n,v in kpis %}<div class="card kpi"><small>{{ n }}</small><b>{{ v }}</b></div>{% endfor %}</div>
+<h2 style="font-size:1rem;margin-top:1.5rem">Acciones rápidas</h2>
+<div class="grid">{% for t,u in acciones %}<a class="card mod" href="{{ u }}">{{ t }}</a>{% endfor %}</div>
+{% if equipo %}<div class="card" style="margin-top:1.5rem"><b>Mi equipo</b><table>
+{% for e in equipo %}<tr><td><b>{{ e.nombre }}</b></td><td>{{ e.cargo }}</td><td><span class="tag {{ e.estado }}">{{ e.estado }}</span></td></tr>{% endfor %}</table></div>{% endif %}
+{% if sesion.rol != 'rrhh' %}<div class="grid" style="margin-top:1.5rem;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+  <div class="card"><b>Mis capacitaciones</b>{% for c,pr in p.capacitaciones %}<p style="margin:.7rem 0 .2rem;font-size:.85rem">{{ c }} · {{ pr }}%</p><div class="barra"><i style="width:{{ pr }}%"></i></div>{% else %}<p class="sub">Aún no tienes cursos asignados.</p>{% endfor %}</div>
+  <div class="card"><b>Evaluaciones pendientes</b>{% for ev in p.eval_pendientes %}<p style="font-size:.85rem">• {{ ev }}</p>{% else %}<p class="sub">No tienes evaluaciones pendientes.</p>{% endfor %}</div>
+</div>{% endif %}
+{% endblock %}

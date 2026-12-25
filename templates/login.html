@@ -1,0 +1,12 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit Staff · Ingreso</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body class="login"><div class="caja">
+  <h1>Orbit Staff</h1><p>Portal de Recursos Humanos<br><small>RCN Televisión</small></p>
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<div class="flash error">{{ m }}</div>{% endfor %}{% endwith %}
+  <form method="post" autocomplete="off"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="u">Usuario</label><input id="u" name="usuario" type="email" placeholder="nombre@orbitstaff.red" maxlength="120" required autofocus autocomplete="username">
+    <label for="c">Contraseña</label><input id="c" name="clave" type="password" placeholder="Ingresa tu contraseña" maxlength="200" required autocomplete="current-password">
+    <button class="btn">Ingresar al portal</button>
+  </form>
+  <p style="font-size:.72rem;margin-top:1rem;opacity:.85">Acceso exclusivo para colaboradores. Tu actividad queda registrada.</p>
+</div></body></html>

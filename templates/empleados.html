@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block titulo %}Empleados{% endblock %}
+{% block contenido %}
+<div style="display:flex;justify-content:space-between"><div><h1>{{ 'Gestión de recursos' if sesion.rol == 'rrhh' else 'Mi equipo · ' ~ me.departamento }}</h1>
+<p class="sub">{{ 'Administración de empleados' if sesion.rol == 'rrhh' else 'Consulta de las personas de tu departamento' }}</p></div>
+{% if sesion.rol == 'rrhh' %}<div><a class="btn" href="{{ url_for('empleado_form') }}">+ Agregar empleado</a></div>{% endif %}</div>
+<form class="fila" method="get"><input name="q" placeholder="Buscar empleado…" value="{{ q }}" maxlength="60">
+  {% if sesion.rol == 'rrhh' %}<select name="dep" data-autosubmit><option value="">Todos los departamentos</option>{% for x in deptos %}<option {{ 'selected' if x == dep }}>{{ x }}</option>{% endfor %}</select>{% endif %}
+  <button class="btn gris">Buscar</button></form>
+<div class="card"><table><tr><th>EMPLEADO</th><th>CARGO</th><th>DEPARTAMENTO</th><th>ESTADO</th><th>ACCIONES</th></tr>
+{% for e in lista %}<tr><td><b>{{ e.nombre }}</b></td><td>{{ e.cargo }}</td><td>{{ e.departamento }}</td><td><span class="tag {{ e.estado }}">{{ e.estado }}</span></td>
+<td><a href="{{ url_for('empleado_detalle', eid=e.id) }}">Ver detalle</a>
+{% if sesion.rol == 'rrhh' %} · <a href="{{ url_for('empleado_form', eid=e.id) }}">Editar</a> ·
+<form class="inline" method="post" action="{{ url_for('empleado_eliminar', eid=e.id) }}" data-confirm="¿Eliminar a {{ e.nombre }}? También se eliminará su acceso al portal."><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Eliminar</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5">Sin resultados. Prueba con otro nombre o departamento.</td></tr>{% endfor %}</table></div>
+{% endblock %}

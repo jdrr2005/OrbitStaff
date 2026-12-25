@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block titulo %}Documentos{% endblock %}
+{% block contenido %}
+<h1>Centro de documentos</h1><p class="sub">{{ 'Publica documentos y consulta quién ha confirmado su lectura.' if sesion.rol == 'rrhh' else 'Consulta los documentos de tu rol y confirma la lectura de los obligatorios.' }}</p>
+{% if sesion.rol == 'rrhh' %}
+<details class="card" style="margin-bottom:1rem"><summary><b>Publicar un documento</b></summary>
+<form method="post" action="{{ url_for('documento_publicar') }}" class="campo" style="max-width:520px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Nombre</label><input name="nombre" maxlength="100" required>
+  <label>Descripción</label><textarea name="descripcion" rows="2" maxlength="300"></textarea>
+  <label>Categoría</label><select name="categoria">{% for x in categorias %}<option>{{ x }}</option>{% endfor %}</select>
+  <label>Versión</label><input name="version" maxlength="10" placeholder="1.0">
+  <label>Enlace al archivo (opcional)</label><input name="enlace" type="url" maxlength="300" placeholder="https://…">
+  <label>Visible para</label>{% for k,v in roles.items() %}<label style="font-weight:400"><input type="checkbox" name="visible" value="{{ k }}" style="width:auto" {{ 'checked' if k != 'rrhh' else 'checked disabled' }}> {{ v }}</label>{% endfor %}
+  <label><input type="checkbox" name="obligatorio" style="width:auto"> Lectura obligatoria</label>
+  <p><button class="btn">Publicar documento</button></p></form></details>
+{% endif %}
+<div class="card"><table><tr><th>DOCUMENTO</th><th>CATEGORÍA</th><th>VERSIÓN</th><th>PUBLICADO</th><th>{{ 'LECTURA' if sesion.rol == 'rrhh' else 'ESTADO' }}</th><th></th></tr>
+{% for x in docs %}<tr><td><b>{{ x.nombre }}</b>{% if x.obligatorio %} <span class="tag Obligatorio">Obligatorio</span>{% endif %}<br><small class="sub">{{ x.descripcion }}</small></td>
+<td>{{ x.categoria }}</td><td>{{ x.version }}</td><td>{{ x.fecha|fecha }}</td>
+<td>{% if sesion.rol == 'rrhh' %}{{ x.leyeron }} de {{ x.total }} ({{ x.pct }}%)<div class="barra"><i style="width:{{ x.pct }}%"></i></div>
+{% elif x.leido %}<span class="tag Activo">Leído</span>{% elif x.obligatorio %}<span class="tag Pendiente">Pendiente</span>{% else %}<small class="sub">Consulta</small>{% endif %}</td>
+<td>{% if x.enlace %}<a href="{{ x.enlace }}" target="_blank" rel="noopener noreferrer">Abrir</a>{% endif %}
+{% if x.obligatorio and not x.leido %} · <form class="inline" method="post" action="{{ url_for('documento_leido', did=x.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button style="color:var(--ok)">Marcar como leído</button></form>{% endif %}
+{% if sesion.rol == 'rrhh' %} · <form class="inline" method="post" action="{{ url_for('documento_retirar', did=x.id) }}" data-confirm="¿Retirar este documento?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Retirar</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6">No hay documentos disponibles para tu rol.</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block titulo %}Reclutamiento{% endblock %}
+{% block contenido %}
+<h1>Reclutamiento y selección</h1><p class="sub">Publica vacantes, registra candidatos y avanza cada proceso hasta la contratación.</p>
+<div class="grid">{% for n,v in kpis %}<div class="card kpi"><small>{{ n }}</small><b>{{ v }}</b></div>{% endfor %}</div>
+<div class="card" style="margin-top:1rem"><b>Embudo de selección</b>
+{% for et,n in embudo %}<p style="margin:.6rem 0 .2rem;font-size:.85rem">{{ et }} · {{ n }}</p><div class="barra"><i style="width:{{ 100 * n // max_embudo }}%"></i></div>{% endfor %}</div>
+<details class="card" style="margin-top:1rem"><summary><b>Publicar una vacante</b></summary>
+<form method="post" action="{{ url_for('vacante_nueva') }}" class="campo" style="max-width:480px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Cargo</label><input name="cargo" maxlength="80" required>
+  <label>Departamento</label><select name="departamento">{% for x in deptos %}<option>{{ x }}</option>{% endfor %}</select>
+  <label>Tipo de contrato</label><select name="contrato">{% for x in contratos %}<option>{{ x }}</option>{% endfor %}</select>
+  <label>Salario ofrecido (COP)</label><input name="salario" type="number" min="1" max="100000000" required>
+  <p><button class="btn">Publicar vacante</button></p></form></details>
+<div class="card" style="margin-top:1rem"><b>Vacantes</b><table><tr><th>CARGO</th><th>DEPARTAMENTO</th><th>CONTRATO</th><th>SALARIO</th><th>PUBLICADA</th><th>CANDIDATOS</th><th>ESTADO</th><th></th></tr>
+{% for v in vacantes %}<tr><td><b>{{ v.cargo }}</b></td><td>{{ v.departamento }}</td><td>{{ v.contrato }}</td><td>{{ v.salario|cop }}</td><td>{{ v.fecha|fecha }}</td><td>{{ v.candidatos }}</td>
+<td><span class="tag {{ 'Activo' if v.estado == 'Activa' else 'Cerrada' }}">{{ v.estado }}</span></td>
+<td>{% if v.estado == 'Activa' %}<form class="inline" method="post" action="{{ url_for('vacante_cerrar', vid=v.id) }}" data-confirm="¿Cerrar la vacante?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Cerrar</button></form>{% endif %}</td></tr>{% endfor %}</table></div>
+<details class="card" style="margin-top:1rem"><summary><b>Registrar un candidato</b></summary>
+<form method="post" action="{{ url_for('candidato_nuevo') }}" class="campo" style="max-width:480px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Nombre completo</label><input name="nombre" maxlength="80" required>
+  <label>Correo</label><input name="correo" type="email" maxlength="120" required>
+  <label>Vacante</label><select name="vacante_id">{% for v in activas %}<option value="{{ v.id }}">{{ v.cargo }} · {{ v.departamento }}</option>{% endfor %}</select>
+  <p><button class="btn">Registrar candidato</button></p></form></details>
+<div class="card" style="margin-top:1rem"><b>Candidatos</b><table><tr><th>CANDIDATO</th><th>CORREO</th><th>VACANTE</th><th>ETAPA</th><th></th></tr>
+{% for x in candidatos %}<tr><td><b>{{ x.nombre }}</b></td><td>{{ x.correo }}</td><td>{{ x.vacante }}</td>
+<td><span class="tag {{ 'Rechazada' if x.etapa == 'Descartado' else 'Activo' if x.etapa == 'Contratado' else 'Programado' }}">{{ x.etapa }}</span></td>
+<td>{% if x.siguiente %}<form class="inline" method="post" action="{{ url_for('candidato_accion', cid=x.id, accion='avanzar') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button style="color:var(--ok)">Avanzar a {{ x.siguiente }}</button></form> ·
+<form class="inline" method="post" action="{{ url_for('candidato_accion', cid=x.id, accion='descartar') }}" data-confirm="¿Descartar a {{ x.nombre }}?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Descartar</button></form>{% endif %}</td></tr>{% endfor %}</table></div>
+{% endblock %}

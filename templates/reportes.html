@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block titulo %}Reportes{% endblock %}
+{% block contenido %}
+<h1>Reportes</h1><p class="sub">{{ 'Resumen general y descarga de reportes en CSV.' if sesion.rol == 'rrhh' else 'Resumen y descarga de tu equipo.' }}</p>
+<div class="grid"><div class="card kpi"><small>Personas</small><b>{{ total }}</b></div>
+{% for st,k in estados %}<div class="card kpi"><small>{{ st }}</small><b>{{ k }}</b></div>{% endfor %}
+{% if nomina %}<div class="card kpi"><small>Nómina devengada</small><b>{{ nomina.devengado|cop }}</b></div>{% endif %}</div>
+<div class="card" style="margin-top:1rem"><b>Personas por departamento</b>
+{% for dep,k in por_depto %}<p style="margin:.6rem 0 .2rem;font-size:.85rem">{{ dep }} · {{ k }}</p><div class="barra"><i style="width:{{ 100 * k // maximo }}%"></i></div>{% endfor %}</div>
+<div class="grid" style="margin-top:1rem;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+{% for t,titulo,desc in descargas %}<div class="card"><b>{{ titulo }}</b><p class="sub">{{ desc }}</p><a class="btn" href="{{ url_for('reporte_csv', tipo=t) }}">Descargar CSV</a></div>{% endfor %}</div>
+{% endblock %}

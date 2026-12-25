@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block titulo %}{{ m.titulo }}{% endblock %}
+{% block contenido %}
+<a href="{{ url_for('modulos') }}">← Módulos</a><h1>{{ m.titulo }}</h1>
+<div class="grid">{% for n,v in m.kpis %}<div class="card kpi"><small>{{ n }}</small><b>{{ v }}</b></div>{% endfor %}</div>
+{% for titulo, filas in m.secciones %}
+<div class="card" style="margin-top:1rem"><b>{{ titulo }}</b>
+  <table>{% for a,b,c in filas %}<tr><td><b>{{ a }}</b></td><td>{{ b }}</td><td>{% if c %}<span class="tag {{ c.split()[0] }}">{{ c }}</span>{% endif %}</td></tr>{% endfor %}</table></div>
+{% endfor %}
+{% endblock %}

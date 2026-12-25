@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit Staff · {% block titulo %}{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="{{ url_for('static', filename='app.js') }}" defer></script></head>
+<body>
+{% if me %}
+<header class="top">
+  <div class="marca"><span class="orbita"><i></i></span><div><b>Orbit Staff</b><small>Portal de Recursos Humanos</small></div></div>
+  <div class="usuario"><div>Bienvenido, {{ me.nombre }}<small>{{ me.cargo }} · Rol: {{ rol_nombre }}</small></div>
+    <form class="inline" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn rojo">Cerrar sesión</button></form></div>
+</header>
+<nav class="menu">{% for ep, txt in menu %}<a href="{{ url_for(ep) }}" class="{{ 'on' if request.endpoint == ep }}">{{ txt }}</a>{% endfor %}</nav>
+{% endif %}
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}{% endwith %}
+  {% block contenido %}{% endblock %}
+</main></body></html>

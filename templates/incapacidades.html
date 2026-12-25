@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block titulo %}Incapacidades{% endblock %}
+{% block contenido %}
+<h1>Incapacidades</h1>
+<p class="sub">{{ 'Revisa las solicitudes y decide si las autorizas.' if sesion.rol == 'rrhh' else ('Solicita las tuyas y consulta las de tu equipo.' if sesion.rol == 'jefe' else 'Solicita tu incapacidad y consulta la decisión de RRHH.') }}</p>
+<div class="grid"><div class="card kpi"><small>Activas</small><b>{{ activas }}</b></div>
+<div class="card kpi"><small>Por autorizar</small><b>{{ pendientes }}</b></div>
+{% for t,n in conteo.items() %}<div class="card kpi"><small>{{ t }}</small><b>{{ n }}</b></div>{% endfor %}
+<div class="card kpi"><small>Días promedio</small><b>{{ prom }}</b></div></div>
+<form method="post" class="card campo" style="margin-top:1rem"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><b>Solicitar mi incapacidad</b>
+  <div class="fila" style="margin:.6rem 0 0;align-items:end">
+  <div><label>Tipo</label><select name="tipo">{% for t in tipos %}<option>{{ t }}</option>{% endfor %}</select></div>
+  <div><label>Fecha de inicio</label><input name="inicio" placeholder="dd/mm/aaaa" required></div>
+  <div><label>Días</label><input name="dias" type="number" min="1" max="540" required style="width:90px"></div>
+  <div><label>Observaciones (opcional)</label><input name="obs" maxlength="200"></div>
+  <button class="btn">Solicitar incapacidad</button></div></form>
+<div class="card" style="margin-top:1rem"><table><tr><th>EMPLEADO</th><th>TIPO</th><th>INICIO</th><th>DÍAS</th><th>ENTIDAD</th><th>ESTADO</th><th>NOTA</th><th></th></tr>
+{% for i in lista %}<tr><td><b>{{ i.empleado }}</b></td><td>{{ i.tipo }}</td><td>{{ i.inicio }}</td><td>{{ i.dias }}</td><td>{{ i.entidad }}</td>
+<td><span class="tag {{ i.estado }}">{{ i.estado }}</span></td><td>{{ i.motivo or i.obs }}</td>
+<td>{% if sesion.rol == 'rrhh' %}
+  {% if i.estado == 'Pendiente' and i.eid != sesion.empleado_id %}
+  <form class="fila" method="post" style="margin:0"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input name="motivo" placeholder="Motivo (si rechazas)" maxlength="200">
+    <button class="btn verde" formaction="{{ url_for('incapacidad_decidir', iid=i.id, accion='autorizar') }}">Autorizar</button>
+    <button class="btn rojo" formaction="{{ url_for('incapacidad_decidir', iid=i.id, accion='rechazar') }}">Rechazar</button></form>
+  {% elif i.estado == 'Pendiente' %}<small class="sub">Debe decidirla otra persona de RRHH</small>
+  {% elif i.estado == 'Activa' %}<form class="inline" method="post" action="{{ url_for('incapacidad_cerrar', iid=i.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Cerrar</button></form>{% endif %}
+{% endif %}</td></tr>
+{% else %}<tr><td colspan="8">No hay incapacidades registradas.</td></tr>{% endfor %}</table></div>
+{% endblock %}

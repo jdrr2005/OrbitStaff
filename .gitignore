@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Registros y archivos locales
+logs/
+.env
+.vercel/
+
+# NUNCA subir las contraseñas entregadas a los usuarios
+credenciales*.txt
+
+# OJO: secreto.py (clave de firma de sesiones) NO se ignora a propósito, porque Vercel lo necesita
+# para desplegar sin variables de entorno. Si el repositorio es PÚBLICO, quita este comentario,
+# añade "secreto.py" aquí y usa la variable de entorno ORBIT_SECRET_KEY (ver README).

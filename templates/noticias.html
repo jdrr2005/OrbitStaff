@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block titulo %}Noticias{% endblock %}
+{% block contenido %}
+<h1>Noticias y anuncios</h1><p class="sub">Comunicaciones internas y actualizaciones</p>
+{% if sesion.rol == 'rrhh' %}<form method="post" class="card campo" style="margin-bottom:1rem"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><b>Publicar anuncio</b>
+  <input name="titulo" placeholder="Título" required style="margin-top:.5rem"><textarea name="texto" placeholder="Mensaje" required style="margin-top:.5rem"></textarea>
+  <p><button class="btn">Publicar anuncio</button></p></form>{% endif %}
+{% for n in noticias %}<div class="card" style="margin-bottom:.8rem"><b>{{ n.titulo }}</b><p>{{ n.texto }}</p><small class="sub">Publicado hace {{ n.hace }}</small></div>{% endfor %}
+{% endblock %}

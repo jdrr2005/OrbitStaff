@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% block titulo %}Cursos{% endblock %}
+{% block contenido %}
+<h1>Capacitación y desarrollo</h1>
+<p class="sub">{{ 'Publica cursos y programa en qué fechas están disponibles para los empleados.' if sesion.rol == 'rrhh' else 'Abre cada curso desde su enlace mientras esté disponible.' }}</p>
+{% if sesion.rol == 'rrhh' %}
+<details class="card" style="margin-bottom:1rem"><summary><b>Publicar y programar un curso</b></summary>
+<form method="post" class="campo" style="max-width:520px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Nombre del curso</label><input name="nombre" maxlength="100" required>
+  <label>Descripción</label><textarea name="descripcion" rows="2" maxlength="300"></textarea>
+  <label>Modalidad</label><select name="modalidad">{% for m in modalidades %}<option>{{ m }}</option>{% endfor %}</select>
+  <label>Duración (horas)</label><input name="horas" type="number" min="1" max="500" required>
+  <label>Disponible desde</label><input name="inicio" type="date" value="{{ hoy }}" required>
+  <label>Disponible hasta</label><input name="fin" type="date" required>
+  <label>Enlace de acceso (opcional)</label><input name="enlace" type="url" maxlength="300" placeholder="https://…">
+  <label><input type="checkbox" name="obligatorio" style="width:auto"> Curso obligatorio</label>
+  <p><button class="btn">Publicar curso</button></p></form></details>
+{% endif %}
+{% if progreso %}<div class="card" style="margin-bottom:1rem"><b>Mi progreso</b>
+{% for c,pr in progreso %}<p style="margin:.7rem 0 .2rem;font-size:.85rem">{{ c }} · {{ pr }}%</p><div class="barra"><i style="width:{{ pr }}%"></i></div>{% endfor %}</div>{% endif %}
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+{% for c in cursos %}<div class="card">
+  <div style="display:flex;justify-content:space-between;gap:.5rem"><b>{{ c.nombre }}</b><span><span class="tag {{ c.estado }}">{{ c.estado }}</span>{% if c.obligatorio %} <span class="tag Obligatorio">Obligatorio</span>{% endif %}</span></div>
+  <p class="sub" style="margin:.4rem 0">{{ c.descripcion }}</p>
+  <small class="sub">{{ c.horas }} h · {{ c.modalidad }} · Disponible del {{ c.inicio|fecha }} al {{ c.fin|fecha }}</small>
+  <p style="margin-bottom:.4rem">{% if c.estado == 'Disponible' and c.enlace %}<a class="btn" href="{{ c.enlace }}" target="_blank" rel="noopener noreferrer">Abrir curso</a>
+  {% elif c.estado == 'Disponible' %}<small class="sub">Sin enlace de acceso: consulta con RRHH</small>
+  {% elif c.estado == 'Programado' %}<small class="sub">Estará disponible desde el {{ c.inicio|fecha }}</small>
+  {% elif c.estado == 'Pausado' %}<small class="sub">Pausado temporalmente por RRHH</small>
+  {% else %}<small class="sub">El curso ya finalizó</small>{% endif %}</p>
+  {% if sesion.rol == 'rrhh' %}<form class="fila" method="post" action="{{ url_for('curso_programar', cid=c.id) }}" style="margin:.4rem 0;align-items:center"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="date" name="inicio" value="{{ c.inicio }}" required><input type="date" name="fin" value="{{ c.fin }}" required><button class="btn gris">Programar</button></form>
+  <form class="inline" method="post" action="{{ url_for('curso_pausar', cid=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button style="color:var(--azul2)">{{ 'Reanudar' if c.pausado else 'Pausar' }}</button></form> ·
+  <form class="inline" method="post" action="{{ url_for('curso_retirar', cid=c.id) }}" data-confirm="¿Retirar este curso definitivamente?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Retirar</button></form>{% endif %}
+</div>{% else %}<p>No hay cursos publicados todavía.</p>{% endfor %}</div>
+{% if avance %}<div class="card" style="margin-top:1rem"><b>Avance promedio por departamento</b>
+{% for n,p in avance %}<p style="margin:.7rem 0 .2rem;font-size:.85rem">{{ n }} · {{ p }}%</p><div class="barra"><i style="width:{{ p }}%"></i></div>{% endfor %}</div>{% endif %}
+{% endblock %}

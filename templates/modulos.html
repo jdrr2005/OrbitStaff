@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block titulo %}Módulos{% endblock %}
+{% block contenido %}
+<h1>Módulos de Recursos Humanos</h1><p class="sub">Gestión integral de procesos administrativos y de talento humano</p>
+<div class="grid">{% for k,m in modulos.items() %}
+  <a class="card mod" href="{{ url_for(m.enlace) if m.enlace else url_for('modulo', clave=k) }}"><b>{{ m.titulo }}</b><small>{{ m.desc }}</small></a>{% endfor %}</div>
+{% endblock %}

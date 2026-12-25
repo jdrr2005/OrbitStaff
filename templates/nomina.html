@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block titulo %}Nómina{% endblock %}
+{% block contenido %}
+<h1>Gestión de nómina · {{ periodo }}</h1>
+<p class="sub">Estado del período: <span class="tag {{ 'Pendiente' if n.estado == 'Abierta' else 'Activo' }}">{{ n.estado }}</span>{% if n.por %} · última acción de {{ n.por }} el {{ n.fecha }}{% endif %}</p>
+<div class="grid">
+  <div class="card kpi"><small>Empleados</small><b>{{ tot.empleados }}</b></div>
+  <div class="card kpi"><small>Salarios base</small><b>{{ tot.base|cop }}</b></div>
+  <div class="card kpi"><small>Horas extra</small><b>{{ tot.extras|cop }}</b></div>
+  <div class="card kpi"><small>Bonificaciones</small><b>{{ tot.bonos|cop }}</b></div>
+  <div class="card kpi"><small>Total devengado</small><b>{{ tot.devengado|cop }}</b></div>
+  <div class="card kpi"><small>Deducciones (salud + pensión)</small><b>{{ (tot.salud + tot.pension)|cop }}</b></div>
+  <div class="card kpi"><small>Neto a pagar</small><b>{{ tot.neto|cop }}</b></div></div>
+<div class="card" style="margin-top:1rem"><b>Procesamiento</b><p class="sub" style="margin:.3rem 0 .8rem">Flujo: registrar novedades → procesar → otra persona de RRHH autoriza el pago.</p>
+{% if n.estado == 'Abierta' %}<form class="inline" method="post" action="{{ url_for('nomina_estado', accion='procesar') }}" data-confirm="¿Procesar la nómina de {{ periodo }}? Se bloquearán las novedades."><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn verde">Procesar nómina</button></form>
+{% elif n.estado == 'Procesada' %}<form class="inline" method="post" action="{{ url_for('nomina_estado', accion='pagar') }}" data-confirm="¿Autorizar el pago?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn">Autorizar pago</button></form>
+<form class="inline" method="post" action="{{ url_for('nomina_estado', accion='reabrir') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn gris">Reabrir</button></form>{% endif %}
+{% if n.estado != 'Abierta' %}<a class="btn mor" href="{{ url_for('reporte_csv', tipo='banco') }}">Exportar archivo bancario</a>{% endif %}
+<a class="btn gris" href="{{ url_for('reporte_csv', tipo='nomina') }}">Descargar detalle (CSV)</a></div>
+{% if n.estado == 'Abierta' %}<form method="post" action="{{ url_for('nomina_novedad') }}" class="card campo" style="margin-top:1rem"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><b>Registrar novedad</b>
+  <div class="fila" style="margin:.6rem 0 0;align-items:end">
+  <div><label>Empleado</label><select name="eid">{% for e in empleados %}<option value="{{ e.id }}">{{ e.nombre }}</option>{% endfor %}</select></div>
+  <div><label>Tipo</label><select name="tipo"><option>Horas extra</option><option>Bonificación</option></select></div>
+  <div><label>Valor (COP)</label><input name="valor" type="number" min="1" max="50000000" required></div>
+  <div><label>Concepto</label><input name="concepto" maxlength="100"></div><button class="btn">Registrar</button></div></form>{% endif %}
+{% if novedades %}<div class="card" style="margin-top:1rem"><b>Últimas novedades</b><table>{% for x in novedades %}<tr><td>{{ x.fecha }}</td><td><b>{{ x.empleado }}</b></td><td>{{ x.tipo }}</td><td>{{ x.valor|cop }}</td><td>{{ x.concepto }}</td><td>{{ x.por }}</td></tr>{% endfor %}</table></div>{% endif %}
+<div class="card" style="margin-top:1rem"><b>Desglose por departamento</b><table><tr><th>DEPARTAMENTO</th><th>EMPLEADOS</th><th>SALARIOS BASE</th><th>HORAS EXTRA</th><th>BONIFICACIONES</th><th>DEVENGADO</th><th>NETO</th></tr>
+{% for x in deptos %}<tr><td><b>{{ x.depto }}</b></td><td>{{ x.empleados }}</td><td>{{ x.base|cop }}</td><td>{{ x.extras|cop }}</td><td>{{ x.bonos|cop }}</td><td>{{ x.devengado|cop }}</td><td><b>{{ x.neto|cop }}</b></td></tr>{% endfor %}</table></div>
+<div class="card" style="margin-top:1rem;overflow-x:auto"><b>Detalle por empleado</b><table><tr><th>EMPLEADO</th><th>DEPTO.</th><th>BASE</th><th>H. EXTRA</th><th>BONOS</th><th>SALUD 4%</th><th>PENSIÓN 4%</th><th>NETO</th></tr>
+{% for x in filas %}<tr><td><b>{{ x.nombre }}</b></td><td>{{ x.departamento }}</td><td>{{ x.base|cop }}</td><td>{{ x.extras|cop }}</td><td>{{ x.bonos|cop }}</td><td>{{ x.salud|cop }}</td><td>{{ x.pension|cop }}</td><td><b>{{ x.neto|cop }}</b></td></tr>{% endfor %}</table></div>
+{% endblock %}

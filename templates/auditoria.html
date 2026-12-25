@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block titulo %}Seguridad{% endblock %}
+{% block contenido %}
+<h1>Seguridad y auditoría</h1><p class="sub">Eventos recientes del portal (también se guardan en logs/seguridad.log).</p>
+<div class="grid">{% for n,v in resumen %}<div class="card kpi"><small>{{ n }}</small><b>{{ v }}</b></div>{% endfor %}</div>
+<div class="card" style="margin-top:1rem;overflow-x:auto"><table><tr><th>FECHA</th><th>USUARIO</th><th>ACCIÓN</th><th>DETALLE</th><th>IP</th></tr>
+{% for e in eventos %}<tr><td>{{ e.fecha }}</td><td>{{ e.usuario }}</td><td><span class="tag {{ 'Rechazada' if 'fallo' in e.accion or 'bloqueado' in e.accion or 'denegado' in e.accion or 'csrf' in e.accion else 'Activo' }}">{{ e.accion }}</span></td><td>{{ e.detalle }}</td><td>{{ e.ip }}</td></tr>
+{% else %}<tr><td colspan="5">Aún no hay eventos registrados.</td></tr>{% endfor %}</table></div>
+{% endblock %}

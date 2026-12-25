@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block titulo %}{{ e.nombre }}{% endblock %}
+{% block contenido %}
+<a href="{{ url_for('empleados') }}">← Empleados</a><h1>Perfil de {{ e.nombre }}</h1>
+{% macro bloque(t, filas) %}<div class="card"><b>{{ t }}</b>{% for k,v in filas %}<div class="dato"><span>{{ k }}</span>{{ v }}</div>{% endfor %}</div>{% endmacro %}
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+{{ bloque('Información personal', [('Cédula', e.cedula),('Nacimiento', e.nacimiento),('Estado civil', e.estado_civil),('Teléfono', e.telefono),('Correo', e.correo)]) }}
+{{ bloque('Información laboral', [('Cargo', e.cargo),('Departamento', e.departamento),('Estado', e.estado),('Ingreso', e.ingreso|fecha)] + ([('Salario', e.salario|cop)] if ver_salario else [])) }}
+{{ bloque('Dirección', [('Dirección', e.direccion),('Estrato', e.estrato)]) }}
+{{ bloque('Tallaje', [('Camisa', e.tallas.camisa),('Pantalón', e.tallas.pantalon),('Zapatos', e.tallas.zapatos)]) }}
+{{ bloque('Contacto de emergencia', [('Contacto', e.emergencia)]) }}
+{{ bloque('Seguridad social', [('EPS', e.eps),('Pensión', e.pension),('ARL', e.arl),('Caja de compensación', e.caja)]) }}
+</div>{% endblock %}

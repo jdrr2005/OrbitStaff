@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block titulo %}Empleado{% endblock %}
+{% block contenido %}
+<h1>{{ 'Editar' if e else 'Nuevo' }} empleado</h1>
+<form method="post" class="card campo" style="max-width:480px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Nombre completo</label><input name="nombre" value="{{ e.nombre if e }}" required>
+  <label>Cargo</label><input name="cargo" value="{{ e.cargo if e }}" required>
+  <label>Departamento</label><select name="departamento">{% for x in deptos %}<option {{ 'selected' if e and e.departamento == x }}>{{ x }}</option>{% endfor %}</select>
+  <label>Estado</label><select name="estado">{% for x in estados %}<option {{ 'selected' if e and e.estado == x }}>{{ x }}</option>{% endfor %}</select>
+  <label>Salario (COP)</label><input name="salario" type="number" min="0" value="{{ e.salario if e }}">
+  <p><button class="btn">Guardar cambios</button> <a href="{{ url_for('empleados') }}">Cancelar</a></p>
+</form>{% endblock %}

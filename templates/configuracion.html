@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block titulo %}Configuración{% endblock %}
+{% block contenido %}
+<h1>Configuración</h1><p class="sub">Cambia tu contraseña (letras, números y signos, mínimo 10 caracteres)</p>
+<form method="post" class="card campo" style="max-width:420px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Contraseña actual</label><input type="password" name="actual" required>
+  <label>Nueva contraseña</label><input type="password" name="nueva" required>
+  <p><button class="btn">Actualizar contraseña</button></p></form>
+{% endblock %}

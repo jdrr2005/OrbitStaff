@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block titulo %}Mi nómina{% endblock %}
+{% block contenido %}
+<h1>Mi desprendible de pago · {{ periodo }}</h1><p class="sub">{{ e.nombre }} · {{ e.cargo }}</p>
+{% if n.estado == 'Abierta' %}<div class="card" style="max-width:460px">Tu desprendible estará disponible cuando RRHH procese la nómina de {{ periodo }}.</div>
+{% else %}<div class="card" style="max-width:460px">
+  <div class="dato"><span>Salario base</span>{{ x.base|cop }}</div>
+  <div class="dato"><span>Horas extra</span>{{ x.extras|cop }}</div>
+  <div class="dato"><span>Bonificaciones</span>{{ x.bonos|cop }}</div>
+  <div class="dato"><span>Total devengado</span><b>{{ x.devengado|cop }}</b></div>
+  <div class="dato"><span>Deducción salud (4%)</span>- {{ x.salud|cop }}</div>
+  <div class="dato"><span>Deducción pensión (4%)</span>- {{ x.pension|cop }}</div>
+  <hr><div class="dato"><b>Neto a pagar</b><b>{{ x.neto|cop }}</b></div>
+  <p class="sub">Estado del pago: {{ n.estado }}</p></div>{% endif %}
+{% endblock %}

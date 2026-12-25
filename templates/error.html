@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block titulo %}Aviso{% endblock %}
+{% block contenido %}<h1>{{ msg }}</h1><p>{% if me %}<a href="{{ url_for('dashboard') }}">Volver al panel de control</a>{% else %}<a href="{{ url_for('login') }}">Ir al inicio de sesión</a>{% endif %}</p>{% endblock %}

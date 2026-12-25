@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block titulo %}Vacaciones{% endblock %}
+{% block contenido %}
+<h1>Vacaciones</h1><p class="sub">Tu saldo disponible: <b>{{ saldo }} días</b></p>
+<form method="post" class="card fila" style="align-items:center"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><b>Solicitar vacaciones</b>
+  <input name="desde" placeholder="Desde (dd/mm/aaaa)" required><input name="dias" type="number" min="1" max="{{ saldo }}" placeholder="Días" required>
+  <button class="btn">Enviar solicitud</button></form>
+<div class="card"><b>{{ 'Solicitudes de toda la empresa' if sesion.rol == 'rrhh' else ('Solicitudes de mi equipo' if sesion.rol == 'jefe' else 'Mis solicitudes') }}</b>
+<table><tr><th>EMPLEADO</th><th>DESDE</th><th>DÍAS</th><th>ESTADO</th><th></th></tr>
+{% for s in lista %}<tr><td><b>{{ s.empleado }}</b></td><td>{{ s.desde }}</td><td>{{ s.dias }}</td><td><span class="tag {{ s.estado }}">{{ s.estado }}</span></td>
+<td>{% if sesion.rol == 'rrhh' and s.estado == 'Pendiente' %}
+<form class="inline" method="post" action="{{ url_for('vacacion_decidir', sid=s.id, accion='aprobar') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button style="color:var(--ok)">Aprobar</button></form> ·
+<form class="inline" method="post" action="{{ url_for('vacacion_decidir', sid=s.id, accion='rechazar') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Rechazar</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5">No hay solicitudes todavía.</td></tr>{% endfor %}</table></div>
+{% endblock %}
