@@ -315,21 +315,7 @@ Todas son opcionales.
 - **Nuevo rol:** añádelo en `ROLES`, `MENUS` y `MODULOS_POR_ROL`, y decide qué decoradores lo permiten.
 - **Nuevo formulario POST:** basta con `<form method="post">`; el token CSRF se agrega con el helper `csrf_token()` de la plantilla.
 
-## Subir el proyecto a Git
 
-```bash
-cd orbit_staff
-git init
-git add .
-git status                         # verifica que NO aparezcan credenciales*.txt, logs/ ni venv/
-git commit -m "Portal Orbit Staff"
-git branch -M main
-git remote add origin <URL-DEL-REPOSITORIO>
-git push -u origin main
-```
-
-Antes de subir, revisa: repositorio **privado** si incluye `secreto.py`, y que `credenciales_usuarios.txt` no esté
-en el commit.
 
 ---
 Proyecto académico basado en el documento del proyecto tecnológico (Reyes, 2025). Los datos de empleados,
